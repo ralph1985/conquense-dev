@@ -19,7 +19,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "autoprefixer": "10.7.0",
-    "astro": "7.4.12",
+    "astro": "7.4.13",
     "daisyui": "4.12.14",
     "nodemailer": "10.6.1",
     "postcss": "8.5.33",
