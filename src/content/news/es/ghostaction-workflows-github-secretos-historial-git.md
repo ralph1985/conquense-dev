@@ -24,7 +24,7 @@ La campaña también muestra por qué la identidad del commit no es una defensa 
 
 La primera medida para un repositorio afectado es asumir la exposición y rotar todos los secretos que el workflow pudo leer. Eso incluye credenciales de Actions, tokens de GitHub, claves de nubes, proveedores de IA, servicios de mensajería y registros de paquetes. También hay que revocar la credencial que permitió la inyección; rotar secretos sin cerrar la vía de acceso deja abierta la posibilidad de una segunda intrusión. El análisis debe cubrir todas las ramas, tags y forks, además de las ejecuciones desde finales de agosto.
 
-El control preventivo más concreto es proteger `.github/workflows/` con revisión obligatoria mediante pull request y limitar la salida de red de los runners a una lista explícita de destinos. Un runner que puede conectarse a cualquier IP es un canal de exfiltración incluso cuando no hay un dominio que bloquear. También resulta razonable exigir aprobación para workflows nuevos o para ejecuciones que manejen secretos.
+El control preventivo más concreto es proteger `.github/workflows/` con revisión obligatoria mediante pull request y [limitar la salida de red de los runners](https://craci.com/es/github-actions-egress-policy) a una lista explícita de destinos. Un runner que puede conectarse a cualquier IP es un canal de exfiltración incluso cuando no hay un dominio que bloquear. También resulta razonable exigir aprobación para workflows nuevos o para ejecuciones que manejen secretos.
 
 La noticia recuerda una regla básica de seguridad de software: el pipeline es parte del producto. Sus archivos, permisos, historiales y conexiones deben recibir el mismo nivel de revisión que el código que compila.
 

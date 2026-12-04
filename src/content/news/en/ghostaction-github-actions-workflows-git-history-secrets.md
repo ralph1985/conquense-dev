@@ -24,7 +24,7 @@ The campaign also shows why commit identity is not a sufficient defense. The att
 
 The first response for an affected repository is to assume exposure and rotate every secret the workflow could have reached. That includes Actions secrets, GitHub tokens, cloud credentials, AI-provider keys, messaging services, and package-registry credentials. Teams must also revoke the credential that enabled the injection; rotating secrets without closing the access path leaves room for a second compromise. The investigation should cover every branch, tag, and fork, as well as workflow runs since late August.
 
-The most concrete preventive control is to protect `.github/workflows/` with mandatory pull-request review and restrict runner egress to an explicit list of allowed destinations. A runner that can connect to any IP remains an exfiltration channel even when there is no domain name to block. It is also reasonable to require approval for new workflows or executions that handle secrets.
+The most concrete preventive control is to protect `.github/workflows/` with mandatory pull-request review and [restrict runner egress](https://craci.com/github-actions-egress-policy) to an explicit list of allowed destinations. A runner that can connect to any IP remains an exfiltration channel even when there is no domain name to block. It is also reasonable to require approval for new workflows or executions that handle secrets.
 
 The incident reinforces a basic software-security rule: the pipeline is part of the product. Its files, permissions, history, and network connections deserve the same level of scrutiny as the code it builds.
 
