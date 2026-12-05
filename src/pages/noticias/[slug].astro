@@ -3,16 +3,13 @@ import { getCollection, render } from 'astro:content';
 import NewsArticle from '@/components/NewsArticle.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { uiCopy } from '@/data/i18n';
+import { getNewsArticleStaticPaths } from '@/data/news';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('news');
-  return entries.filter((entry) => entry.data.lang === 'es').map((entry) => {
-    const translation = entries.find((candidate) => candidate.data.translationId === entry.data.translationId && candidate.data.lang === 'en');
-    return { params: { slug: entry.data.slug }, props: { entry, translationSlug: translation?.data.slug ?? entry.data.slug } };
-  });
+  return getNewsArticleStaticPaths(await getCollection('news'), 'es');
 }
 
-const { entry, translationSlug } = Astro.props;
+const { entry, alternateLink, alternateLinks } = Astro.props;
 const { Content } = await render(entry);
 ---
 
@@ -20,7 +17,7 @@ const { Content } = await render(entry);
   lang="es"
   title={`${entry.data.title} - Conquense Dev`}
   description={entry.data.description}
-  alternateLinks={[{ lang: 'es', href: `/noticias/${entry.data.slug}/` }, { lang: 'en', href: `/en/news/${translationSlug}/` }]}
+  alternateLinks={alternateLinks}
 >
-  <NewsArticle lang="es" alternateLink={{ lang: 'en', href: `/en/news/${translationSlug}/` }} labels={uiCopy.es} entry={entry} Content={Content} alternateArticleHref={`/en/news/${translationSlug}/`} />
+  <NewsArticle lang="es" alternateLink={alternateLink} labels={uiCopy.es} entry={entry} Content={Content} alternateArticleHref={alternateLink.href} />
 </BaseLayout>
