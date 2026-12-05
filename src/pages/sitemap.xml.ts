@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { siteConfig } from '@/config/site';
-import { getLocalNewsEntries, getNewsArchivePath, getNewsLocalArchivePath } from '@/data/news';
+import { getLocalNewsEntries, getNewsArticlePath, getNewsArchivePath, getNewsLocalArchivePath } from '@/data/news';
 
 const routes = [
   '/',
@@ -23,7 +23,7 @@ const routes = [
 export const GET: APIRoute = async ({ site }) => {
   const origin = site ?? new URL(siteConfig.canonical);
   const entries = await getCollection('news');
-  const newsRoutes = entries.map((entry) => `${getNewsArchivePath(entry.data.lang, 1)}${entry.data.slug}/`);
+  const newsRoutes = entries.map((entry) => getNewsArticlePath(entry.data.lang, entry.data.slug));
   const archiveRoutes = (['es', 'en'] as const).flatMap((lang) => [
     getNewsArchivePath(lang, 1),
     ...(getLocalNewsEntries(entries.filter((entry) => entry.data.lang === lang)).length > 0 ? [getNewsLocalArchivePath(lang, 1)] : []),

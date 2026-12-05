@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { readdir, readFile } from 'node:fs/promises';
+import { getTranslationPairError } from './news-translation-rules.mjs';
 
 const root = new URL('../src/content/news/', import.meta.url);
 const languages = ['es', 'en'];
@@ -53,11 +54,11 @@ for (const article of articles) {
   translations.set(article.translationId, group);
 }
 for (const [translationId, group] of translations) {
-  const langs = new Set(group.map((article) => article.lang));
-  if (group.length !== 2 || langs.size !== 2 || !langs.has('es') || !langs.has('en')) {
+  const pairError = getTranslationPairError(group);
+  if (pairError === 'languages') {
     throw new Error(`translationId ${translationId} debe tener exactamente una versión ES y una EN.`);
   }
-  if (new Set(group.map((article) => article.sourceUrl)).size !== 1) {
+  if (pairError === 'source') {
     throw new Error(`translationId ${translationId} tiene fuentes distintas entre traducciones.`);
   }
 }
