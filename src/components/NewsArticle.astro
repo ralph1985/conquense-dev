@@ -181,3 +181,13 @@ const searchPath = getNewsSearchPath(lang);
   document.addEventListener('astro:page-load', highlightArticle);
   highlightArticle();
 </script>
+
+<script>
+  import { openExternalNewsLinks } from '@/scripts/news-external-links.mjs';
+
+  const prepareLinks = () =>
+    openExternalNewsLinks(document.querySelectorAll('.news-article .news-prose a[href]'));
+
+  prepareLinks();
+  document.addEventListener('astro:page-load', prepareLinks);
+</script>
