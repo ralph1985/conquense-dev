@@ -11,6 +11,9 @@ interface Props {
   description?: string;
   lang?: Language;
   alternateLinks?: AlternateLink[];
+  robots?: string;
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
+  languageFromPath?: boolean;
 }
 
 const lang = Astro.props.lang ?? 'es';
@@ -19,8 +22,9 @@ const description = Astro.props.description ?? siteConfig.description[lang];
 const canonical = new URL(Astro.url.pathname, siteConfig.canonical).toString();
 const ogImage = new URL(siteConfig.ogImage, siteConfig.canonical).toString();
 const alternateLinks = Astro.props.alternateLinks ?? [];
-const legalMeta = getLegalMeta(lang);
-const legalRoutes = routesByLanguage[lang];
+const structuredData = Astro.props.structuredData;
+const languageFromPath = Astro.props.languageFromPath ?? false;
+const footerLanguages: Language[] = languageFromPath ? ['es', 'en'] : [lang];
 ---
 
 <!doctype html>
@@ -29,12 +33,15 @@ const legalRoutes = routesByLanguage[lang];
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    {Astro.props.robots && <meta name="robots" content={Astro.props.robots} />}
     <link rel="icon" type="image/png" href={siteConfig.brand.icon} />
     <link rel="apple-touch-icon" href={siteConfig.brand.icon} />
     <link rel="canonical" href={canonical} />
     {alternateLinks.map((link) => <link rel="alternate" hreflang={link.lang} href={new URL(link.href, siteConfig.canonical).toString()} />)}
     {alternateLinks.length > 0 && <link rel="alternate" hreflang="x-default" href={new URL(alternateLinks[0]?.href ?? '/', siteConfig.canonical).toString()} />}
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteConfig.brand.name} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_US'} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -43,6 +50,8 @@ const legalRoutes = routesByLanguage[lang];
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={siteConfig.brand.name} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={siteConfig.brand.name} />
     <Analytics />
@@ -71,22 +80,34 @@ const legalRoutes = routesByLanguage[lang];
       })();
     </script>
     <title>{title}</title>
+    {structuredData && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />}
   </head>
   <body>
     <slot />
     <footer class="site-footer">
-      <div class="site-footer__inner">
-        <p>
-          {legalMeta.footer.split('Rafael García Prieto')[0]}<span class="site-footer__owner">Rafael García Prieto</span>{legalMeta.footer.split('Rafael García Prieto')[1]}
-        </p>
-        <nav aria-label={legalMeta.legalLabel}>
-          <ul>
-            <li><a href={legalRoutes.legalNotice}>{lang === 'es' ? 'Aviso legal' : 'Legal notice'}</a></li>
-            <li><a href={legalRoutes.privacy}>{lang === 'es' ? 'Privacidad' : 'Privacy'}</a></li>
-            <li><a href={legalRoutes.cookies}>{lang === 'es' ? 'Cookies' : 'Cookies'}</a></li>
-          </ul>
-        </nav>
-      </div>
+      {footerLanguages.map((footerLang) => {
+        const footerMeta = getLegalMeta(footerLang);
+        const footerRoutes = routesByLanguage[footerLang];
+
+        return (
+          <div
+            class="site-footer__inner"
+            data-footer-language={languageFromPath ? footerLang : undefined}
+            hidden={languageFromPath && footerLang !== lang}
+          >
+            <p>
+              {footerMeta.footer.split('Rafael García Prieto')[0]}<span class="site-footer__owner">Rafael García Prieto</span>{footerMeta.footer.split('Rafael García Prieto')[1]}
+            </p>
+            <nav aria-label={footerMeta.legalLabel}>
+              <ul>
+                <li><a href={footerRoutes.legalNotice}>{footerLang === 'es' ? 'Aviso legal' : 'Legal notice'}</a></li>
+                <li><a href={footerRoutes.privacy}>{footerLang === 'es' ? 'Privacidad' : 'Privacy'}</a></li>
+                <li><a href={footerRoutes.cookies}>{footerLang === 'es' ? 'Cookies' : 'Cookies'}</a></li>
+              </ul>
+            </nav>
+          </div>
+        );
+      })}
     </footer>
     <BackToTop label={uiCopy[lang].backToTop} />
   </body>

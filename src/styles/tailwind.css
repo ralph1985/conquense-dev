@@ -160,6 +160,7 @@
   html[data-theme='dark'] .company-logo img, html[data-theme='dark'] .home-brands img { mix-blend-mode: multiply; }
   .home-projects { @apply grid gap-3 md:grid-cols-3; }
   .home-project__role { @apply mb-5 text-sm font-semibold text-accent; }
+  .home-project__asset-credit { @apply mt-3 inline-flex font-mono text-xs text-accent underline underline-offset-4; }
   .home-contact { @apply grid gap-10 py-20 md:grid-cols-[1fr_auto] md:items-end md:py-28; }
   .home-contact ul { @apply flex flex-col items-start gap-3; }
   .home-contact li { @apply text-sm text-muted; }
@@ -167,6 +168,7 @@
   .home-contact__link--primary { @apply border-accent bg-accent text-paper hover:bg-transparent hover:text-accent; }
   .site-footer { @apply border-t border-ink/20 bg-surface/80 px-5 py-10 md:px-10; }
   .site-footer__inner { @apply mx-auto flex max-w-[1440px] flex-col gap-5 font-mono text-xs text-muted md:flex-row md:items-center md:justify-between; }
+  .site-footer__inner[hidden] { display: none; }
   .site-footer p { @apply m-0; }
   .site-footer__owner { @apply whitespace-nowrap; }
   .site-footer nav ul { @apply m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0; }
@@ -247,7 +249,7 @@
   .detail-project h2 { @apply m-0 flex min-w-0 items-center gap-3 break-words text-2xl font-semibold tracking-tight; }
   .detail-project__role { @apply mt-4 text-sm font-semibold leading-relaxed text-accent; }
   .detail-project__body { @apply mt-7; }
-  .detail-project__summary { @apply leading-relaxed text-muted; }
+  .detail-project__summary { @apply max-w-[60ch] leading-relaxed text-muted; }
   .detail-project__highlights { @apply mt-6 space-y-3 border-l-2 border-accent pl-5 text-sm leading-relaxed text-muted; }
   .detail-project__footer { @apply mt-auto pt-8; }
   .detail-list--experience { @apply border-t border-ink/15; }

@@ -1,14 +1,14 @@
 export const siteConfig = {
   name: 'Rafael García Prieto',
   title: {
-    es: 'Rafael García Prieto - Frontend Senior',
-    en: 'Rafael García Prieto - Senior Frontend Engineer',
+    es: 'Rafael García Prieto | Desarrollador frontend sénior',
+    en: 'Rafael García Prieto | Senior Frontend Engineer',
   },
   description: {
-    es: 'Portfolio profesional de Rafael García Prieto, Frontend Senior especializado en arquitectura UI, JavaScript y aplicaciones web móviles.',
-    en: 'Professional portfolio of Rafael García Prieto, Senior Frontend Engineer focused on UI architecture, JavaScript and mobile web applications.',
+    es: 'Portfolio de Rafael García Prieto, desarrollador frontend sénior con experiencia en banca móvil e inversión.',
+    en: 'Portfolio of Rafael García Prieto, Senior Frontend Engineer with experience in mobile banking and investment.',
   },
-  canonical: 'https://conquense.dev/',
+  canonical: 'https://www.conquense.dev/',
   brand: {
     name: 'Conquense Dev',
     logo: '/assets/brand/conquense-dev-logo.webp',
