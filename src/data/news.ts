@@ -1,5 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
-import type { Language } from '@/data/i18n';
+import type { AlternateLink, Language } from '@/data/i18n';
 
 export const NEWS_PAGE_SIZE = 6;
 
@@ -51,4 +51,28 @@ export function getNewsLocalArchivePath(lang: Language, page: number) {
 
 export function getNewsSearchPath(lang: Language) {
   return lang === 'en' ? '/en/news/search/' : '/noticias/buscar/';
+}
+
+export function getNewsArticlePath(lang: Language, slug: string) {
+  return `${getNewsArchivePath(lang, 1)}${slug}/`;
+}
+
+export function getNewsArticleStaticPaths(entries: NewsEntry[], lang: Language) {
+  const alternateLang = lang === 'es' ? 'en' : 'es';
+  const translatedSlugs = new Map(
+    entries.filter((entry) => entry.data.lang === alternateLang)
+      .map((entry) => [entry.data.translationId, entry.data.slug] as const),
+  );
+
+  return entries.filter((entry) => entry.data.lang === lang).map((entry) => {
+    const { slug, translationId } = entry.data;
+    const translationSlug = translatedSlugs.get(translationId);
+    if (!translationSlug) throw new Error(`Missing ${alternateLang} news translation: ${translationId}`);
+
+    const currentLink: AlternateLink = { lang, href: getNewsArticlePath(lang, slug) };
+    const alternateLink: AlternateLink = { lang: alternateLang, href: getNewsArticlePath(alternateLang, translationSlug) };
+    const alternateLinks = lang === 'es' ? [currentLink, alternateLink] : [alternateLink, currentLink];
+
+    return { params: { slug }, props: { entry, alternateLink, alternateLinks } };
+  });
 }

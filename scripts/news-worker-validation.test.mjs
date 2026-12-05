@@ -54,3 +54,24 @@ test('descarta la segunda pareja regional y mantiene la primera', () => {
   assert.equal(result.groups[0].es.translationId, 'local-one');
   assert.deepEqual(result.rejected, [{ translationId: 'local-two', reason: 'segunda propuesta regional de la ejecución' }]);
 });
+
+test('descarta parejas incompletas, del mismo idioma o con fuentes distintas', () => {
+  const [es, en] = pair();
+
+  for (const [articles, reason] of [
+    [[es], 'no contiene exactamente una versión ES y una EN'],
+    [[es, { ...en, lang: 'es' }], 'no contiene exactamente una versión ES y una EN'],
+    [[es, { ...en, sourceUrl: 'https://example.com/another-source' }], 'las traducciones no comparten fuente'],
+  ]) {
+    const { groups, rejected } = validateDrafts({ articles });
+    assert.deepEqual(groups, []);
+    assert.deepEqual(rejected, [{ translationId: es.translationId, reason }]);
+  }
+});
+
+test('acepta los slugs propios de cada idioma aunque llegue EN antes de ES', () => {
+  const [es, en] = pair();
+  const result = validateDrafts({ articles: [en, es] });
+
+  assert.deepEqual(result, { groups: [{ es, en }], rejected: [] });
+});
