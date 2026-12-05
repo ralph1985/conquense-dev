@@ -42,6 +42,9 @@ jobs:
       - name: Validate news worker
         run: pnpm test:news
 
+      - name: Verify the editorial worker uses an isolated checkout
+        run: node --test scripts/news-worker-checkout.test.mjs
+
       - name: Validate Dependabot automerge policy
         run: pnpm test:dependabot-policy
 

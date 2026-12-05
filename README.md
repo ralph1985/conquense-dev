@@ -50,7 +50,20 @@ Las noticias viven en `/noticias/` y `/en/news/`. Cada noticia se guarda como do
 
 El worker se ejecuta con `pnpm news:worker`. Codex CLI se usa para investigar y redactar mediante búsqueda web. La cobertura combina ingeniería de software, JavaScript, TypeScript, arquitectura frontend, APIs del navegador, tooling, testing, IA aplicada, seguridad, sistemas y rendimiento web con una noticia regional cuando existe una historia tecnológica válida sobre Cuenca o Castilla-La Mancha. Cada ejecución admite como máximo tres noticias y reserva como máximo una para esa cobertura local; el worker valida la respuesta, exige una versión ES y otra EN, deduplica por URL, ejecuta `pnpm lint` y `pnpm build`, y crea o actualiza la rama `automation/news` mediante GitHub CLI.
 
-La ejecución real requiere `.env.local` con `NEWS_SMTP_PASSWORD` y una sesión válida de `gh`. El worker acepta temporalmente las variables `BLOG_*` como fallback para facilitar la migración local sin exponer ni duplicar secretos. Los valores de ejemplo están en `.env.example`. La primera prueba controlada puede limitarse a una noticia con `NEWS_MAX_ARTICLES=1`; `NEWS_DRY_RUN=true` evita escribir y publicar.
+### Clon dedicado y migración del cron
+
+La ejecución real y el instalador del cron necesitan un **clon independiente**, no el checkout donde desarrollas ni un worktree enlazado. La marca es local a ese clon y contiene su ruta física, por lo que otro clon no queda autorizado accidentalmente. La rama `main` solo se actualiza mediante avance rápido: si tiene commits locales, el worker se detiene sin descartarlos.
+
+```bash
+git clone https://github.com/ralph1985/conquense-dev.git "$HOME/conquense-news-worker"
+cd "$HOME/conquense-news-worker"
+git config --local conquense.newsworkercheckout "$(pwd -P)"
+pnpm install --frozen-lockfile
+```
+
+Si ya tienes el cron, prepara primero el clon nuevo y conserva los archivos locales del anterior. Configura `.env.local` en el clon nuevo sin añadirlo a Git. Si quieres conservar la deduplicación de propuestas anteriores, copia también el archivo ignorado `var/news-worker/state.json` cuando el worker anterior no esté ejecutándose. Instala el cron desde el clon nuevo con el mismo usuario: sustituye el bloque marcado anterior y no lanza el worker. El cambio del repositorio no migra el cron por sí solo.
+
+La ejecución real requiere `.env.local` con `NEWS_SMTP_PASSWORD` y una sesión válida de `gh`. El worker acepta temporalmente las variables `BLOG_*` como fallback para facilitar la migración local sin exponer ni duplicar secretos. Los valores de ejemplo están en `.env.example`. La primera prueba controlada puede limitarse a una noticia con `NEWS_MAX_ARTICLES=1`; `NEWS_DRY_RUN=true` no escribe borradores ni estado, no cambia ramas, no publica y no envía correo. Las ramas editoriales configuradas con `NEWS_BRANCH` deben estar bajo `automation/`.
 
 `NEWS_CODEX_TIMEOUT_MS` permite limitar el tiempo de búsqueda en milisegundos (por defecto, cinco minutos) para que una ejecución bloqueada termine y envíe la alerta configurada. El cron fija explícitamente este valor en `300000`; no hay reintentos automáticos.
 

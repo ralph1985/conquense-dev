@@ -3,13 +3,15 @@
 import { execFile, spawn } from 'node:child_process';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import process from 'node:process';
 import nodemailer from 'nodemailer';
+import { assertDedicatedCheckout, synchronizeBaseBranch } from './news-worker-checkout.mjs';
 import { validateDrafts } from './news-worker-validation.mjs';
 
 const run = promisify(execFile);
-const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
+const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 
 const readEnv = (name, fallback) => process.env[`NEWS_${name}`] ?? process.env[`BLOG_${name}`] ?? fallback;
 
@@ -30,10 +32,16 @@ const contentRoot = `${root}/src/content/news`;
 const contentRootPath = resolve(contentRoot);
 const maxArticles = Number(readEnv('MAX_ARTICLES', '3'));
 const dryRun = readEnv('DRY_RUN', 'false') === 'true';
+if (!dryRun) await assertDedicatedCheckout(root);
+
 const codexBin = readEnv('CODEX_BIN', 'codex');
 const codexTimeoutMs = Number(readEnv('CODEX_TIMEOUT_MS', '300000'));
 const baseBranch = 'main';
 const branch = readEnv('BRANCH', 'automation/news');
+if (!dryRun && !branch.startsWith('automation/')) {
+  throw new Error('NEWS_BRANCH debe apuntar a una rama bajo automation/.');
+}
+if (!dryRun) await git(['check-ref-format', `refs/heads/${branch}`]);
 const smtpHost = readEnv('SMTP_HOST', 'smtp.dondominio.com');
 const smtpPort = Number(readEnv('SMTP_PORT', '587'));
 const smtpSecure = readEnv('SMTP_SECURE', 'false') === 'true';
@@ -221,10 +229,11 @@ async function hasOpenPullRequest() {
   return JSON.parse(result.stdout).length > 0;
 }
 
-async function publish(files, groups) {
+async function publish(files, groups, previousRemoteSha) {
   await git(['add', ...files]);
   await git(['commit', '-m', 'feat(news): add reviewed news proposals']);
-  await git(['push', '--set-upstream', 'origin', branch]);
+  const lease = previousRemoteSha ? [`--force-with-lease=refs/heads/${branch}:${previousRemoteSha}`] : [];
+  await git(['push', ...lease, '--set-upstream', 'origin', branch]);
   const existing = JSON.parse((await run('gh', ['pr', 'list', '--head', branch, '--state', 'open', '--json', 'number,url'], { cwd: root })).stdout);
   const title = `feat(news): technical news proposals (${new Date().toISOString().slice(0, 10)})`;
   const body = [
@@ -250,24 +259,6 @@ async function publish(files, groups) {
   return pr;
 }
 
-async function synchronizeBaseBranch() {
-  const current = (await git(['branch', '--show-current'])).stdout.trim();
-  const status = (await git(['status', '--porcelain'])).stdout.trim();
-  if (status) fail('El árbol de trabajo no está limpio; no se puede publicar automáticamente.');
-  if (!current) fail('El checkout está detached; no se puede sincronizar la rama base.');
-  if (current !== baseBranch) await git(['switch', baseBranch]);
-  await git(['fetch', 'origin', baseBranch]);
-  const [ahead, behind] = (await git(['rev-list', '--left-right', '--count', `${baseBranch}...origin/${baseBranch}`])).stdout.trim().split(/\s+/).map(Number);
-  if (ahead > 0) {
-    const backupBranch = `backup/news-worker-main-${Date.now()}`;
-    await git(['branch', backupBranch, baseBranch]);
-    log(`Commits locales de ${baseBranch} preservados en ${backupBranch}.`);
-  }
-  if (ahead > 0 || behind > 0) await git(['reset', '--hard', `origin/${baseBranch}`]);
-  const remaining = (await git(['rev-list', '--left-right', '--count', `${baseBranch}...origin/${baseBranch}`])).stdout.trim();
-  if (remaining !== '0\t0') fail(`${baseBranch} no quedó sincronizada con origin/${baseBranch}: ${remaining}.`);
-}
-
 async function ensureBranch() {
   const current = (await git(['branch', '--show-current'])).stdout.trim();
   const status = (await git(['status', '--porcelain'])).stdout.trim();
@@ -275,19 +266,18 @@ async function ensureBranch() {
   if (current !== baseBranch) fail(`El worker debe partir de ${baseBranch}; rama actual: ${current || 'detached'}.`);
   await git(['fetch', 'origin', baseBranch]);
   const branches = (await git(['branch', '--list', branch])).stdout.trim();
-  const remote = (await git(['ls-remote', '--heads', 'origin', `refs/heads/${branch}`])).stdout.trim();
+  const remoteRef = `refs/heads/${branch}`;
+  const [remote] = (await git(['ls-remote', '--heads', 'origin', remoteRef])).stdout.trim().split(/\s+/);
   if (branches) await git(['switch', branch]);
   else if (remote) {
     await git(['fetch', 'origin', branch]);
     await git(['switch', '-c', branch, '--track', `origin/${branch}`]);
   } else await git(['switch', '-c', branch, `origin/${baseBranch}`]);
-  if (await hasOpenPullRequest()) return;
+  if (await hasOpenPullRequest()) return null;
 
-  await git(['reset', '--hard', `origin/${baseBranch}`]);
-  if (remote) {
-    await git(['fetch', 'origin', branch]);
-    await git(['push', '--force-with-lease', '--set-upstream', 'origin', branch]);
-  }
+  // Reuse a closed proposal branch locally. Replace its remote head only after checks pass.
+  await git(['switch', '-C', branch, `origin/${baseBranch}`]);
+  return remote || null;
 }
 
 async function restoreBaseBranch() {
@@ -310,8 +300,7 @@ async function sendMail(subject, text) {
 async function main() {
   const startedAt = Date.now();
   log(`Worker iniciado (máximo: ${maxArticles} noticias, dry-run: ${dryRun}).`);
-  if (!dryRun) await synchronizeBaseBranch();
-  await mkdir(varDir, { recursive: true });
+  if (!dryRun) await synchronizeBaseBranch(git, baseBranch);
   const state = await readState();
   const existing = await existingArticles();
   const knownUrls = [...new Set([...state.proposedSourceUrls, ...existing.map((article) => article.sourceUrl)])];
@@ -330,13 +319,14 @@ async function main() {
   }
   let files = [];
   try {
-    await ensureBranch();
+    await mkdir(varDir, { recursive: true });
+    const previousRemoteSha = await ensureBranch();
     files = await writeDrafts(groups);
     log('Checks locales iniciados.');
     await run('pnpm', ['lint'], { cwd: root, maxBuffer: 10 * 1024 * 1024 });
     await run('pnpm', ['build'], { cwd: root, maxBuffer: 10 * 1024 * 1024 });
     log('Checks locales completados.');
-    const pr = await publish(files, groups);
+    const pr = await publish(files, groups, previousRemoteSha);
     state.proposedSourceUrls = [...new Set([...knownUrls, ...groups.map(({ es }) => es.sourceUrl)])];
     state.runs = [...state.runs.slice(-29), { at: new Date().toISOString(), pr: pr.url, count: groups.length }];
     await writeFile(statePath, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
