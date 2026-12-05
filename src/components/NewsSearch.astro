@@ -4,18 +4,7 @@ import SiteHeader from '@/components/SiteHeader.astro';
 import type { AlternateLink, Language } from '@/data/i18n';
 import { getNewsArchivePath, sortNewsEntries } from '@/data/news';
 import { uiCopy } from '@/data/i18n';
-
-interface SearchItem {
-  id: string;
-  title: string;
-  description: string;
-  sourceName: string;
-  tags: string[];
-  content: string;
-  publishedAt: string;
-  readingTime: number;
-  url: string;
-}
+import type { NewsSearchItem } from '@/scripts/news-search';
 
 interface Props {
   lang: Language;
@@ -66,7 +55,10 @@ const copy = lang === 'es'
       more: 'Show more results',
     };
 
-const searchItems: SearchItem[] = sortNewsEntries(entries).map((entry) => ({
+const { read, resultSingular, resultPlural, loading } = copy;
+const searchCopyJson = JSON.stringify({ read, resultSingular, resultPlural, loading });
+
+const searchItems: NewsSearchItem[] = sortNewsEntries(entries).map((entry) => ({
   id: entry.id,
   title: entry.data.title,
   description: entry.data.description,
@@ -80,7 +72,7 @@ const searchItems: SearchItem[] = sortNewsEntries(entries).map((entry) => ({
 
 ---
 
-<main id="contenido" class="news-page news-search-page" tabindex="-1">
+<main id="contenido" class="news-page news-search-page" tabindex="-1" data-news-search-lang={lang} data-news-search-copy={searchCopyJson}>
   <SiteHeader lang={lang} alternateLink={alternateLink} labels={uiCopy[lang]} />
   <header class="news-hero">
     <p class="news-eyebrow">{copy.eyebrow}</p>
@@ -112,41 +104,18 @@ const searchItems: SearchItem[] = sortNewsEntries(entries).map((entry) => ({
 
 <script is:inline type="application/json" id="news-search-data" set:html={JSON.stringify(searchItems).replaceAll('<', '\\u003c')}></script>
 
-<script is:inline define:vars={{ copy, lang }}>
-  const normalize = (value) => value
-    .toLocaleLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+<script>
+  import { createSearchHighlight, getSearchTerms, matchesSearchTerms, type NewsSearchItem } from '@/scripts/news-search';
 
-  const getTerms = (query) => normalize(query).split(' ').filter(Boolean);
-  const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const formatDate = (date) => new Intl.DateTimeFormat(lang === 'es' ? 'es-ES' : 'en-GB', { dateStyle: 'medium' }).format(new Date(date));
+  interface SearchCopy {
+    read: string;
+    resultSingular: string;
+    resultPlural: string;
+    loading: string;
+  }
 
-  const highlight = (text, query) => {
-    const fragment = document.createDocumentFragment();
-    const terms = getTerms(query).map(escapeRegExp);
-    if (!terms.length) {
-      fragment.append(document.createTextNode(text));
-      return fragment;
-    }
-
-    const pattern = new RegExp(`(${terms.join('|')})`, 'gi');
-    let lastIndex = 0;
-    for (const match of text.matchAll(pattern)) {
-      const index = match.index ?? 0;
-      fragment.append(document.createTextNode(text.slice(lastIndex, index)));
-      const mark = document.createElement('mark');
-      mark.textContent = match[0];
-      fragment.append(mark);
-      lastIndex = index + match[0].length;
-    }
-    fragment.append(document.createTextNode(text.slice(lastIndex)));
-    return fragment;
-  };
-
-  const createResult = (item, query) => {
+  const createResult = (item: NewsSearchItem, query: string, terms: string[], lang: string, read: string) => {
+    const formatDate = (date: string) => new Intl.DateTimeFormat(lang === 'es' ? 'es-ES' : 'en-GB', { dateStyle: 'medium' }).format(new Date(date));
     const result = document.createElement('li');
     result.className = 'news-search__result';
 
@@ -155,14 +124,14 @@ const searchItems: SearchItem[] = sortNewsEntries(entries).map((entry) => ({
     link.href = `${item.url}?q=${encodeURIComponent(query)}`;
 
     const title = document.createElement('h2');
-    title.append(highlight(item.title, query));
+    title.append(createSearchHighlight(item.title, terms).fragment);
 
     const description = document.createElement('p');
-    description.append(highlight(item.description, query));
+    description.append(createSearchHighlight(item.description, terms).fragment);
 
     const meta = document.createElement('p');
     meta.className = 'news-search__result-meta';
-    meta.textContent = `${item.sourceName} / ${formatDate(item.publishedAt)} / ${item.readingTime} ${copy.read}`;
+    meta.textContent = `${item.sourceName} / ${formatDate(item.publishedAt)} / ${item.readingTime} ${read}`;
 
     link.append(title, description, meta);
     result.append(link);
@@ -170,21 +139,27 @@ const searchItems: SearchItem[] = sortNewsEntries(entries).map((entry) => ({
   };
 
   const mountSearch = () => {
-    const input = document.querySelector('#news-search-input');
-    const form = document.querySelector('.news-search__form');
-    const clear = document.querySelector('.news-search__clear');
-    const status = document.querySelector('.news-search__status');
-    const prompt = document.querySelector('[data-news-search-prompt]');
-    const empty = document.querySelector('[data-news-search-empty]');
-    const error = document.querySelector('[data-news-search-error]');
-    const resultsList = document.querySelector('#news-search-results');
-    const more = document.querySelector('.news-search__more');
-    const dataElement = document.querySelector('#news-search-data');
+    const root = document.querySelector<HTMLElement>('.news-search-page');
+    const lang = root?.dataset.newsSearchLang;
+    const copyJson = root?.dataset.newsSearchCopy;
+    if (!root || !lang || !copyJson) return;
+    const copy: SearchCopy = JSON.parse(copyJson);
+
+    const input = root.querySelector<HTMLInputElement>('#news-search-input');
+    const form = root.querySelector<HTMLElement>('.news-search__form');
+    const clear = root.querySelector<HTMLElement>('.news-search__clear');
+    const status = root.querySelector<HTMLElement>('.news-search__status');
+    const prompt = root.querySelector<HTMLElement>('[data-news-search-prompt]');
+    const empty = root.querySelector<HTMLElement>('[data-news-search-empty]');
+    const error = root.querySelector<HTMLElement>('[data-news-search-error]');
+    const resultsList = root.querySelector<HTMLElement>('#news-search-results');
+    const more = root.querySelector<HTMLElement>('.news-search__more');
+    const dataElement = document.querySelector<HTMLScriptElement>('#news-search-data');
 
     if (!input || !form || !clear || !status || !prompt || !empty || !error || !resultsList || !more || !dataElement || input.dataset.enhanced === 'true') return;
     input.dataset.enhanced = 'true';
 
-    let searchData;
+    let searchData: NewsSearchItem[];
     try {
       searchData = JSON.parse(dataElement.textContent ?? '[]');
     } catch {
@@ -192,9 +167,9 @@ const searchItems: SearchItem[] = sortNewsEntries(entries).map((entry) => ({
       error.hidden = false;
     }
 
-    let currentResults = [];
+    let currentResults: NewsSearchItem[] = [];
     let visibleResults = 10;
-    let timeout;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
     const storageKey = `conquense-news-search-${lang}`;
 
     const readSavedQuery = () => {
@@ -205,7 +180,7 @@ const searchItems: SearchItem[] = sortNewsEntries(entries).map((entry) => ({
       }
     };
 
-    const saveQuery = (query) => {
+    const saveQuery = (query: string) => {
       try {
         if (query) globalThis.sessionStorage.setItem(storageKey, query);
         else globalThis.sessionStorage.removeItem(storageKey);
@@ -214,14 +189,14 @@ const searchItems: SearchItem[] = sortNewsEntries(entries).map((entry) => ({
       }
     };
 
-    const updateUrl = (query) => {
+    const updateUrl = (query: string) => {
       const url = new URL(globalThis.location.href);
       if (query) url.searchParams.set('q', query);
       else url.searchParams.delete('q');
       globalThis.history.replaceState({}, '', url);
     };
 
-    const render = (query) => {
+    const render = (query: string) => {
       const trimmedQuery = query.trim();
       updateUrl(trimmedQuery);
       saveQuery(trimmedQuery);
@@ -238,10 +213,10 @@ const searchItems: SearchItem[] = sortNewsEntries(entries).map((entry) => ({
         return;
       }
 
-      const terms = getTerms(trimmedQuery);
-      currentResults = searchData.filter((item) => terms.every((term) => normalize([item.title, item.description, item.sourceName, item.content, ...item.tags].join(' ')).includes(term)));
+      const terms = getSearchTerms(trimmedQuery);
+      currentResults = searchData.filter((item) => matchesSearchTerms([item.title, item.description, item.sourceName, item.content, ...item.tags].join(' '), terms));
       visibleResults = 10;
-      resultsList.append(...currentResults.slice(0, visibleResults).map((item) => createResult(item, trimmedQuery)));
+      resultsList.append(...currentResults.slice(0, visibleResults).map((item) => createResult(item, trimmedQuery, terms, lang, copy.read)));
       more.hidden = currentResults.length <= visibleResults;
       status.textContent = `${currentResults.length} ${currentResults.length === 1 ? copy.resultSingular : copy.resultPlural}.`;
       empty.hidden = currentResults.length > 0;
@@ -285,7 +260,8 @@ const searchItems: SearchItem[] = sortNewsEntries(entries).map((entry) => ({
     more.addEventListener('click', () => {
       visibleResults += 10;
       const query = input.value.trim();
-      resultsList.append(...currentResults.slice(visibleResults - 10, visibleResults).map((item) => createResult(item, query)));
+      const terms = getSearchTerms(query);
+      resultsList.append(...currentResults.slice(visibleResults - 10, visibleResults).map((item) => createResult(item, query, terms, lang, copy.read)));
       more.hidden = currentResults.length <= visibleResults;
     });
 
