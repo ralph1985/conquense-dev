@@ -19,21 +19,20 @@ Conquense Dev es un portfolio profesional construido con Astro. El objetivo del 
 
 ## Estado técnico actual
 
-- Stack: Astro, TypeScript, SCSS, GSAP y ScrollTrigger.
-- Entrada principal: `src/pages/index.astro`.
+- Stack: Astro con salida estática, TypeScript, Tailwind CSS y DaisyUI.
+- Portada bilingüe: `src/pages/index.astro` y `src/pages/en/index.astro`, con `src/components/HomePage.astro` y la cabecera compartida `SiteHeader.astro`.
 - Layout base y SEO: `src/layouts/BaseLayout.astro` y `src/config/site.ts`.
-- Secciones configurables: `src/data/sections.ts`.
-- Componentes principales: `src/components/PortfolioShell.astro`, `SectionPanel.astro` y `ProgressNav.astro`.
-- Estilos: `src/styles/*.scss`, con tokens centralizados en `src/styles/_tokens.scss`.
-- Interacción cliente: `src/scripts/portfolio-scroll.ts`.
+- Datos del portfolio: `src/data/sections.ts`, `src/data/experience.ts` y `src/data/projects.ts`.
+- Estilos y tokens: `src/styles/tailwind.css`.
+- Noticias: colección Markdown bilingüe en `src/content/news/`, definida en `src/content.config.ts`.
 - Documentación de decisiones: `DECISIONS.md`.
 
 ## Restricciones técnicas
 
 - No añadir React, Vue, Svelte, Lenis, Locomotive Scroll, frameworks UI, analítica, CMS ni dependencias nuevas sin necesidad clara y permiso explícito.
-- Mantener el contenido de secciones definido desde `src/data/sections.ts`; añadir una sección debe requerir añadir un objeto al array.
-- Conservar la experiencia de scroll vertical con avance horizontal mediante GSAP y ScrollTrigger también en móvil.
-- Con `prefers-reduced-motion`, conservar scroll vertical normal y todo el contenido accesible.
+- Mantener el contenido del portfolio en los datos tipados, separado de su presentación.
+- Conservar el scroll vertical nativo en escritorio y móvil.
+- Respetar `prefers-reduced-motion` y mantener todo el contenido accesible.
 - No sacrificar orden lógico del DOM, foco visible, navegación por teclado ni landmarks semánticos por efectos visuales.
 - No introducir efectos visuales exagerados ni estética de agencia creativa. Priorizar sobriedad, tipografía, espacio blanco y grid técnico sutil.
 - No tocar `.env` ni credenciales.
