@@ -1,5 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
-import type { Language } from '@/data/i18n';
+import type { AlternateLink, Language } from '@/data/i18n';
 
 export const NEWS_PAGE_SIZE = 6;
 
@@ -69,8 +69,8 @@ export function getNewsArticleStaticPaths(entries: NewsEntry[], lang: Language) 
     const translationSlug = translatedSlugs.get(translationId);
     if (!translationSlug) throw new Error(`Missing ${alternateLang} news translation: ${translationId}`);
 
-    const currentLink = { lang, href: getNewsArticlePath(lang, slug) };
-    const alternateLink = { lang: alternateLang, href: getNewsArticlePath(alternateLang, translationSlug) };
+    const currentLink: AlternateLink = { lang, href: getNewsArticlePath(lang, slug) };
+    const alternateLink: AlternateLink = { lang: alternateLang, href: getNewsArticlePath(alternateLang, translationSlug) };
     const alternateLinks = lang === 'es' ? [currentLink, alternateLink] : [alternateLink, currentLink];
 
     return { params: { slug }, props: { entry, alternateLink, alternateLinks } };
