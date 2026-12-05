@@ -178,16 +178,19 @@ const searchPath = getNewsSearchPath(lang);
     backLink.replaceChildren(`← ${backSearch}`);
   }
 
+  // Links in the article body are generated from Markdown.
+  for (const link of document.querySelectorAll('.news-prose a[href]')) {
+    if (
+      !['http:', 'https:'].includes(link.protocol) ||
+      link.origin === globalThis.location.origin ||
+      ['conquense.dev', 'www.conquense.dev'].includes(link.hostname)
+    ) continue;
+
+    link.target = '_blank';
+    link.relList.remove('opener');
+    link.relList.add('noopener', 'noreferrer');
+  }
+
   document.addEventListener('astro:page-load', highlightArticle);
   highlightArticle();
-</script>
-
-<script>
-  import { openExternalNewsLinks } from '@/scripts/news-external-links.mjs';
-
-  const prepareLinks = () =>
-    openExternalNewsLinks(document.querySelectorAll('.news-article .news-prose a[href]'));
-
-  prepareLinks();
-  document.addEventListener('astro:page-load', prepareLinks);
 </script>
