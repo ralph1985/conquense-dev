@@ -44,7 +44,13 @@ for (const [language, home, news, greeting] of [
     assert.ok(card.includes(greeting));
     assert.match(card, /<h2 id="holiday-title"[^>]*>[^<]+<\/h2>/);
     assert.match(card, /<p\b[^>]*>[^<]+<\/p>/);
-    assert.match(card, /<svg\b[^>]*aria-hidden="true"/);
+    const asset = 'assets/holiday/casas-colgadas-' + language.toLowerCase() + '.webp';
+    assert.match(card, /role="img" aria-label="[^"]+"/);
+    assert.ok(card.includes('/' + asset));
+    assert.doesNotMatch(card, /<svg\b/);
+    const photo = readFileSync(new URL('../dist/' + asset, import.meta.url));
+    assert.equal(photo.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(photo.toString('ascii', 8, 12), 'WEBP');
     const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
     assert.ok(header);
     assert.doesNotMatch(header, /holiday-/);

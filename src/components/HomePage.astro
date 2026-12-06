@@ -103,6 +103,7 @@ const isExternalUrl = (href: string) => href.startsWith('http');
 const copy = {
   es: {
     holidayGreeting: 'Felices fiestas desde Cuenca.',
+    holidayImageAlt: 'Las Casas Colgadas de Cuenca, cubiertas de nieve e iluminadas por Navidad.',
     holidayWish: 'Que el próximo despliegue salga a la primera.',
     heroPrimary: 'Ver experiencia',
     heroSecondary: 'Ver proyectos',
@@ -118,6 +119,7 @@ const copy = {
   },
   en: {
     holidayGreeting: 'Happy holidays from Cuenca.',
+    holidayImageAlt: 'The Hanging Houses of Cuenca, covered in snow and lit up for Christmas.',
     holidayWish: 'May your next deploy work on the first try.',
     heroPrimary: 'View experience',
     heroSecondary: 'View projects',
@@ -169,31 +171,14 @@ const getContactIcon = (label: string, href: string) => {
 
 <main id="contenido" class="home-page" tabindex="-1">
   <section class="holiday-note" aria-labelledby="holiday-title">
-    <h2 id="holiday-title">{copy.holidayGreeting}</h2>
-    <p>{copy.holidayWish}</p>
-    <svg class="holiday-note__art" viewBox="0 0 116 86" aria-hidden="true" focusable="false">
-      <path d="M12 63 24 60 35 63 48 59 62 61 77 57 89 60 81 67 83 72 72 76 67 84H27l-5-9-9-3Z" fill="var(--holiday-rock)" />
-      <path d="m24 67 15 3 12-4m-16 12 13-3m18-9 12-4" fill="none" stroke="var(--holiday-stone-light)" stroke-width="1.5" stroke-linecap="round" />
-      <path d="M16 34 31 25 46 34V62H16Z" fill="var(--holiday-stone-light)" />
-      <path d="M40 23 62 10 84 23V62H40Z" fill="var(--holiday-wall)" />
-      <path d="M83 31 97 23 109 31V56H83Z" fill="var(--holiday-stone-light)" />
-      <path d="m13 34 18-11 17 10m-11-9 25-15 25 15m-7 8 17-11 15 10" fill="none" stroke="var(--holiday-tile)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M24 39h5v7h-5zm9 0h5v7h-5zm57-2h5v7h-5zm9 0h5v7h-5zM58 25h8v8h-8z" fill="var(--holiday-timber)" />
-      <g fill="none" stroke="var(--holiday-timber)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M52 34v9h37v-9m-29 2v7m9-7v7m9-7v7m7-7v7" />
-        <path d="M52 49v9h37v-9m-29 2v7m9-7v7m9-7v7m7-7v7m-28 1-4 5m31-5-4 5" />
-      </g>
-      <path d="M16 28Q57 54 108 24" fill="none" stroke="var(--holiday-timber)" stroke-width="1.5" stroke-linecap="round" />
-      <g stroke="var(--holiday-timber)" stroke-width=".65">
-        <circle cx="23" cy="32" r="2.9" fill="var(--holiday-lights)" />
-        <circle cx="37" cy="37" r="2.9" fill="var(--holiday-berry)" />
-        <circle cx="52" cy="40" r="3" fill="var(--holiday-lights)" />
-        <circle cx="67" cy="39.5" r="2.9" fill="var(--holiday-berry)" />
-        <circle cx="82" cy="36" r="2.9" fill="var(--holiday-lights)" />
-        <circle cx="97" cy="30" r="2.9" fill="var(--holiday-berry)" />
-      </g>
-      <path d="M20 13v8m-4-4h8m72-8v8m-4-4h8" stroke="var(--holiday-gold)" stroke-width="1.6" stroke-linecap="round" />
-    </svg>
+    <h2 id="holiday-title" class="sr-only">{copy.holidayGreeting}</h2>
+    <p class="sr-only">{copy.holidayWish}</p>
+    <div
+      class="holiday-note__photo"
+      role="img"
+      aria-label={copy.holidayImageAlt}
+      style={`--holiday-image: url('/assets/holiday/casas-colgadas-${lang}.webp')`}
+    ></div>
   </section>
   <section class="home-hero" aria-labelledby="home-title">
     <div class="home-hero__content">
@@ -390,75 +375,17 @@ const getContactIcon = (label: string, href: string) => {
 <style>
   .holiday-note {
     display: none;
-    --holiday-gold: #785213;
-    --holiday-surface: #fbefd8;
-    --holiday-text: #513916;
-    --holiday-rock: #897a62;
-    --holiday-stone-light: #d3b88a;
-    --holiday-wall: #f5dcaa;
-    --holiday-tile: #8d4a39;
-    --holiday-timber: #533c25;
-    --holiday-lights: #ffd05f;
-    --holiday-berry: #bc4e45;
-  }
-
-  :global(html[data-theme='dark']) .holiday-note {
-    --holiday-gold: #efc46e;
-    --holiday-surface: #302614;
-    --holiday-text: #f0dfbb;
-    --holiday-rock: #7d7566;
-    --holiday-stone-light: #baa17b;
-    --holiday-wall: #f3d9aa;
-    --holiday-tile: #d2876b;
-    --holiday-timber: #5b3e2a;
-    --holiday-lights: #ffe297;
-    --holiday-berry: #ff8e7c;
   }
 
   :global(html[data-holiday-home]) .holiday-note {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(3.5rem, 16vw, 6.75rem);
-    grid-template-areas: 'title art' 'wish art';
-    align-content: center;
-    align-items: center;
-    gap: 0.25rem clamp(0.625rem, 2vw, 1.25rem);
-    max-width: 46rem;
+    display: block;
+    max-width: 35rem;
     margin: 0 0 clamp(1.25rem, 3vw, 2rem);
-    padding: 0.875rem clamp(1rem, 2.5vw, 1.5rem);
-    border: 1px solid color-mix(in srgb, var(--holiday-gold) 42%, transparent);
-    border-inline-start: 3px solid var(--holiday-gold);
+  }
+
+  .holiday-note__photo {
+    aspect-ratio: 3 / 2;
     border-radius: 0.5rem;
-    background: var(--holiday-surface);
-    color: var(--holiday-text);
-    font-size: 0.9rem;
-    line-height: 1.5;
-  }
-
-  .holiday-note h2 {
-    grid-area: title;
-    margin: 0;
-    color: var(--holiday-gold);
-    font-weight: 700;
-    font-size: clamp(1.125rem, 2.5vw, 1.5rem);
-    line-height: 1.25;
-    text-wrap: balance;
-  }
-
-  .holiday-note p {
-    grid-area: wish;
-    margin: 0;
-    text-wrap: pretty;
-  }
-
-  .holiday-note__art {
-    grid-area: art;
-    width: 100%;
-    height: auto;
-  }
-
-  @media (max-width: 22rem) {
-    :global(html[data-holiday-home]) .holiday-note {
-      grid-template-areas: 'title art' 'wish wish';
-    }
+    background: #e9edf0 var(--holiday-image) center / contain no-repeat;
   }
 </style>
