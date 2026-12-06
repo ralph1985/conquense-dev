@@ -40,7 +40,10 @@ for (const [language, home, news, greeting] of [
 
   test(language + ' home builds with the localized greeting and one calendar', () => {
     assert.ok(html.includes(greeting));
-    assert.match(html, /class="holiday-star(?:\s|")/);
+    assert.match(html, /class="holiday-note(?:\s|")/);
+    const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
+    assert.ok(header);
+    assert.doesNotMatch(header, /holiday-/);
     assert.equal(readCalendarScripts(html).length, 1);
   });
 

@@ -54,9 +54,8 @@ const navItems = [
 <a class="skip-link" href="#contenido">{labels.skipLink}</a>
 
 <header class="home-header">
-  <a class="home-header__brand relative" href={routeSet.home} aria-label={siteConfig.brand.name}>
+  <a class="home-header__brand" href={routeSet.home} aria-label={siteConfig.brand.name}>
     <BrandLogo eager />
-    <slot name="brand-decoration" />
   </a>
   <button
     class="home-header__menu"

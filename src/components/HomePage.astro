@@ -165,17 +165,12 @@ const getContactIcon = (label: string, href: string) => {
   }
 </script>
 
-<SiteHeader lang={lang} alternateLink={alternateLink} labels={labels}>
-  <span slot="brand-decoration" class="holiday-star" aria-hidden="true">✦</span>
-</SiteHeader>
+<SiteHeader lang={lang} alternateLink={alternateLink} labels={labels} />
 
 <main id="contenido" class="home-page" tabindex="-1">
   <p class="holiday-note">
-    <span class="holiday-note__icon" aria-hidden="true">✦</span>
-    <span>
-      <strong>{copy.holidayGreeting}</strong>
-      <span>{copy.holidayWish}</span>
-    </span>
+    <strong>{copy.holidayGreeting}</strong>
+    <span>{copy.holidayWish}</span>
   </p>
   <section class="home-hero" aria-labelledby="home-title">
     <div class="home-hero__content">
@@ -370,7 +365,6 @@ const getContactIcon = (label: string, href: string) => {
 </main>
 
 <style>
-  .holiday-star,
   .holiday-note {
     display: none;
     --holiday-gold: #785213;
@@ -378,31 +372,18 @@ const getContactIcon = (label: string, href: string) => {
     --holiday-text: #513916;
   }
 
-  :global(html[data-theme='dark']) .holiday-star,
   :global(html[data-theme='dark']) .holiday-note {
     --holiday-gold: #efc46e;
     --holiday-surface: #302614;
     --holiday-text: #f0dfbb;
   }
 
-  :global(html[data-holiday-home]) .holiday-star {
-    display: block;
-    position: absolute;
-    inset-block-start: 0.18rem;
-    inset-inline-end: -0.6rem;
-    font-size: 0.8rem;
-    line-height: 1;
-    color: var(--holiday-gold);
-    pointer-events: none;
-  }
-
   :global(html[data-holiday-home]) .holiday-note {
-    display: flex;
-    align-items: center;
-    gap: clamp(0.75rem, 3vw, 1.25rem);
+    display: grid;
+    gap: 0.25rem;
     max-width: 46rem;
-    margin: 0 0 clamp(1.75rem, 4vw, 2.75rem);
-    padding: clamp(0.9rem, 3vw, 1.25rem) clamp(0.85rem, 4vw, 1.5rem);
+    margin: 0 0 clamp(1.25rem, 3vw, 2rem);
+    padding: 0.875rem clamp(1rem, 2.5vw, 1.5rem);
     border: 1px solid color-mix(in srgb, var(--holiday-gold) 42%, transparent);
     border-inline-start: 3px solid var(--holiday-gold);
     border-radius: 0.5rem;
@@ -412,24 +393,14 @@ const getContactIcon = (label: string, href: string) => {
     line-height: 1.5;
   }
 
-  .holiday-note__icon {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--holiday-gold) 14%, var(--holiday-surface));
-    color: var(--holiday-gold);
-    font-size: 1.25rem;
-    line-height: 1;
-  }
-
   .holiday-note strong {
-    display: block;
     color: var(--holiday-gold);
     font-size: clamp(1.125rem, 2.5vw, 1.5rem);
     line-height: 1.25;
-    margin-block-end: 0.2rem;
+    text-wrap: balance;
+  }
+
+  .holiday-note span {
+    text-wrap: pretty;
   }
 </style>
