@@ -102,6 +102,8 @@ const isExternalUrl = (href: string) => href.startsWith('http');
 
 const copy = {
   es: {
+    holidayGreeting: 'Felices fiestas desde Cuenca.',
+    holidayWish: 'Que el próximo despliegue salga a la primera.',
     heroPrimary: 'Ver experiencia',
     heroSecondary: 'Ver proyectos',
     currentFocus: 'Foco actual',
@@ -115,6 +117,8 @@ const copy = {
     experienceLead: 'Una trayectoria que va del desarrollo web a medida y mobile web a mi trabajo actual como desarrollador frontend sénior en banca móvil e inversión.',
   },
   en: {
+    holidayGreeting: 'Happy holidays from Cuenca.',
+    holidayWish: 'May your next deploy work on the first try.',
     heroPrimary: 'View experience',
     heroSecondary: 'View projects',
     currentFocus: 'Current focus',
@@ -146,7 +150,19 @@ const getContactIcon = (label: string, href: string) => {
 };
 ---
 
-<SiteHeader lang={lang} alternateLink={alternateLink} labels={labels} />
+<script is:inline>
+  {
+    const now = Date.now();
+    // The 2026 holiday edition ends at midnight after Reyes in Europe/Madrid.
+    if (now >= Date.parse('2026-12-06T00:00:00+01:00') && now < Date.parse('2027-01-07T00:00:00+01:00')) {
+      document.documentElement.dataset.holidayHome = '';
+    }
+  }
+</script>
+
+<SiteHeader lang={lang} alternateLink={alternateLink} labels={labels}>
+  <span slot="brand-decoration" class="holiday-star" aria-hidden="true">✦</span>
+</SiteHeader>
 
 <main id="contenido" class="home-page" tabindex="-1">
   <section class="home-hero" aria-labelledby="home-title">
@@ -339,4 +355,44 @@ const getContactIcon = (label: string, href: string) => {
       }
     </ul>
   </section>
+  <p class="holiday-note">
+    <strong>{copy.holidayGreeting}</strong> {copy.holidayWish}
+  </p>
 </main>
+
+<style>
+  .holiday-star,
+  .holiday-note {
+    display: none;
+    --holiday-gold: #785213;
+  }
+
+  :global(html[data-theme='dark']) .holiday-star,
+  :global(html[data-theme='dark']) .holiday-note {
+    --holiday-gold: #efc46e;
+  }
+
+  :global(html[data-holiday-home]) .holiday-star {
+    display: block;
+    position: absolute;
+    inset-block-start: 0.18rem;
+    inset-inline-end: -0.6rem;
+    font-size: 0.8rem;
+    line-height: 1;
+    color: var(--holiday-gold);
+    pointer-events: none;
+  }
+
+  :global(html[data-holiday-home]) .holiday-note {
+    display: block;
+    margin: 0;
+    border-block-start: 1px solid var(--color-line);
+    padding-block-start: 1.25rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+
+  .holiday-note strong {
+    color: var(--holiday-gold);
+  }
+</style>
