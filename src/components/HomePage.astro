@@ -168,10 +168,23 @@ const getContactIcon = (label: string, href: string) => {
 <SiteHeader lang={lang} alternateLink={alternateLink} labels={labels} />
 
 <main id="contenido" class="home-page" tabindex="-1">
-  <p class="holiday-note">
-    <strong>{copy.holidayGreeting}</strong>
-    <span>{copy.holidayWish}</span>
-  </p>
+  <section class="holiday-note" aria-labelledby="holiday-title">
+    <h2 id="holiday-title">{copy.holidayGreeting}</h2>
+    <p>{copy.holidayWish}</p>
+    <svg class="holiday-note__art" viewBox="0 0 96 76" aria-hidden="true" focusable="false">
+      <path d="M12 67Q48 62 84 67" fill="none" stroke="var(--holiday-gold)" stroke-opacity=".38" stroke-width="1.5" stroke-linecap="round" />
+      <path d="M48 53V64" stroke="var(--holiday-gold)" stroke-width="5" stroke-linecap="round" />
+      <path d="M48 6 65 29H58L73 46H65L81 62H15L31 46H23L38 29H31Z" fill="var(--holiday-fir)" />
+      <path d="M33 35C39 42 51 46 64 46M25 51C36 58 51 60 72 56" fill="none" stroke="var(--holiday-lights)" stroke-width="1.7" stroke-linecap="round" />
+      <circle cx="47" cy="24" r="2.6" fill="var(--holiday-lights)" />
+      <circle cx="37" cy="40" r="2.5" fill="var(--holiday-berry)" />
+      <circle cx="57" cy="44" r="2.5" fill="var(--holiday-berry)" />
+      <circle cx="47" cy="57" r="2.5" fill="var(--holiday-berry)" />
+      <path d="M18 18v8m-4-4h8m56-10v10m-5-5h10" stroke="var(--holiday-gold)" stroke-width="1.5" stroke-linecap="round" />
+      <circle cx="11" cy="39" r="1.5" fill="var(--holiday-gold)" />
+      <circle cx="86" cy="36" r="1.5" fill="var(--holiday-gold)" />
+    </svg>
+  </section>
   <section class="home-hero" aria-labelledby="home-title">
     <div class="home-hero__content">
       <p class="home-kicker">{intro.eyebrow}</p>
@@ -370,17 +383,27 @@ const getContactIcon = (label: string, href: string) => {
     --holiday-gold: #785213;
     --holiday-surface: #fbefd8;
     --holiday-text: #513916;
+    --holiday-fir: #245649;
+    --holiday-lights: #f7d48a;
+    --holiday-berry: #ff9a85;
   }
 
   :global(html[data-theme='dark']) .holiday-note {
     --holiday-gold: #efc46e;
     --holiday-surface: #302614;
     --holiday-text: #f0dfbb;
+    --holiday-fir: #527d67;
+    --holiday-lights: #ffe2a0;
+    --holiday-berry: #ffad9a;
   }
 
   :global(html[data-holiday-home]) .holiday-note {
     display: grid;
-    gap: 0.25rem;
+    grid-template-columns: minmax(0, 1fr) clamp(2.875rem, 13vw, 5.5rem);
+    grid-template-areas: 'title art' 'wish art';
+    align-content: center;
+    align-items: center;
+    gap: 0.25rem clamp(0.625rem, 2vw, 1.25rem);
     max-width: 46rem;
     margin: 0 0 clamp(1.25rem, 3vw, 2rem);
     padding: 0.875rem clamp(1rem, 2.5vw, 1.5rem);
@@ -393,14 +416,31 @@ const getContactIcon = (label: string, href: string) => {
     line-height: 1.5;
   }
 
-  .holiday-note strong {
+  .holiday-note h2 {
+    grid-area: title;
+    margin: 0;
     color: var(--holiday-gold);
+    font-weight: 700;
     font-size: clamp(1.125rem, 2.5vw, 1.5rem);
     line-height: 1.25;
     text-wrap: balance;
   }
 
-  .holiday-note span {
+  .holiday-note p {
+    grid-area: wish;
+    margin: 0;
     text-wrap: pretty;
+  }
+
+  .holiday-note__art {
+    grid-area: art;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 22rem) {
+    :global(html[data-holiday-home]) .holiday-note {
+      grid-template-areas: 'title art' 'wish wish';
+    }
   }
 </style>

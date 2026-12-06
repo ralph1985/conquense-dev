@@ -39,8 +39,12 @@ for (const [language, home, news, greeting] of [
   const html = readPage(home);
 
   test(language + ' home builds with the localized greeting and one calendar', () => {
-    assert.ok(html.includes(greeting));
-    assert.match(html, /class="holiday-note(?:\s|")/);
+    const card = html.match(/<section class="holiday-note(?:\s|")[\s\S]*?<\/section>/)?.[0];
+    assert.ok(card);
+    assert.ok(card.includes(greeting));
+    assert.match(card, /<h2 id="holiday-title"[^>]*>[^<]+<\/h2>/);
+    assert.match(card, /<p\b[^>]*>[^<]+<\/p>/);
+    assert.match(card, /<svg\b[^>]*aria-hidden="true"/);
     const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
     assert.ok(header);
     assert.doesNotMatch(header, /holiday-/);
