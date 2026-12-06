@@ -159,7 +159,7 @@ const getContactIcon = (label: string, href: string) => {
     }).formatToParts(new Date());
     const month = Number(madridDate.find(({ type }) => type === 'month')?.value);
     const day = Number(madridDate.find(({ type }) => type === 'day')?.value);
-    const isHoliday = (month === 12 && day >= 6) || (month === 1 && day <= 6);
+    const isHoliday = (month === 12 && day >= 6) || (month === 1 && day <= 7);
 
     document.documentElement.toggleAttribute('data-holiday-home', isHoliday);
   }
