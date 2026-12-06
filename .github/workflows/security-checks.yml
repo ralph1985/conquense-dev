@@ -53,3 +53,6 @@ jobs:
 
       - name: Build site
         run: pnpm build
+
+      - name: Verify the holiday homepage
+        run: node --test scripts/holiday-home.test.mjs

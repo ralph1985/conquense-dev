@@ -102,6 +102,9 @@ const isExternalUrl = (href: string) => href.startsWith('http');
 
 const copy = {
   es: {
+    holidayGreeting: 'Felices fiestas desde Cuenca.',
+    holidayImageAlt: 'Las Casas Colgadas de Cuenca, cubiertas de nieve e iluminadas por Navidad.',
+    holidayWish: 'Que el próximo despliegue salga a la primera.',
     heroPrimary: 'Ver experiencia',
     heroSecondary: 'Ver proyectos',
     currentFocus: 'Foco actual',
@@ -115,6 +118,9 @@ const copy = {
     experienceLead: 'Una trayectoria que va del desarrollo web a medida y mobile web a mi trabajo actual como desarrollador frontend sénior en banca móvil e inversión.',
   },
   en: {
+    holidayGreeting: 'Happy holidays from Cuenca.',
+    holidayImageAlt: 'The Hanging Houses of Cuenca, covered in snow and lit up for Christmas.',
+    holidayWish: 'May your next deploy work on the first try.',
     heroPrimary: 'View experience',
     heroSecondary: 'View projects',
     currentFocus: 'Current focus',
@@ -146,9 +152,33 @@ const getContactIcon = (label: string, href: string) => {
 };
 ---
 
+<script is:inline>
+  {
+    const madridDate = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Madrid',
+      month: 'numeric',
+      day: 'numeric',
+    }).formatToParts(new Date());
+    const month = Number(madridDate.find(({ type }) => type === 'month')?.value);
+    const day = Number(madridDate.find(({ type }) => type === 'day')?.value);
+    const isHoliday = (month === 12 && day >= 6) || (month === 1 && day <= 7);
+
+    document.documentElement.toggleAttribute('data-holiday-home', isHoliday);
+  }
+</script>
+
 <SiteHeader lang={lang} alternateLink={alternateLink} labels={labels} />
 
 <main id="contenido" class="home-page" tabindex="-1">
+  <section class="holiday-note" aria-labelledby="holiday-title">
+    <h2 id="holiday-title" class="sr-only">{copy.holidayGreeting}</h2>
+    <p class="sr-only">{copy.holidayWish}</p>
+    <div
+      class="holiday-note__photo"
+      role="img"
+      aria-label={copy.holidayImageAlt}
+    ></div>
+  </section>
   <section class="home-hero" aria-labelledby="home-title">
     <div class="home-hero__content">
       <p class="home-kicker">{intro.eyebrow}</p>
