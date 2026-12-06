@@ -46,7 +46,11 @@ for (const [language, home, news, greeting] of [
     assert.match(card, /<p\b[^>]*>[^<]+<\/p>/);
     const asset = 'assets/holiday/casas-colgadas-' + language.toLowerCase() + '.webp';
     assert.match(card, /role="img" aria-label="[^"]+"/);
-    assert.ok(card.includes('/' + asset));
+    const stylesheetPaths = [...html.matchAll(/<link rel="stylesheet" href="\/([^"]+)"/g)];
+    const css = stylesheetPaths.map(([, path]) => readPage(path)).join('\n');
+    assert.ok(css.includes('/' + asset));
+    assert.doesNotMatch(card, /\sstyle=/);
+    assert.doesNotMatch(html, /<style\b[^>]*>[^<]*holiday-note/);
     assert.doesNotMatch(card, /<svg\b/);
     const photo = readFileSync(new URL('../dist/' + asset, import.meta.url));
     assert.equal(photo.toString('ascii', 0, 4), 'RIFF');

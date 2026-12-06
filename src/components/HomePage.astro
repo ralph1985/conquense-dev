@@ -177,7 +177,6 @@ const getContactIcon = (label: string, href: string) => {
       class="holiday-note__photo"
       role="img"
       aria-label={copy.holidayImageAlt}
-      style={`--holiday-image: url('/assets/holiday/casas-colgadas-${lang}.webp')`}
     ></div>
   </section>
   <section class="home-hero" aria-labelledby="home-title">
@@ -371,21 +370,3 @@ const getContactIcon = (label: string, href: string) => {
     </ul>
   </section>
 </main>
-
-<style>
-  .holiday-note {
-    display: none;
-  }
-
-  :global(html[data-holiday-home]) .holiday-note {
-    display: block;
-    max-width: 35rem;
-    margin: 0 0 clamp(1.25rem, 3vw, 2rem);
-  }
-
-  .holiday-note__photo {
-    aspect-ratio: 3 / 2;
-    border-radius: 0.5rem;
-    background: #e9edf0 var(--holiday-image) center / contain no-repeat;
-  }
-</style>
