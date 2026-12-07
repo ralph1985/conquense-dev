@@ -21,7 +21,7 @@
     "@astrojs/markdown-satteri": "0.4.10",
     "autoprefixer": "10.7.0",
     "astro": "7.4.13",
-    "daisyui": "4.12.14",
+    "daisyui": "5.8.3",
     "nodemailer": "10.6.1",
     "postcss": "8.5.33",
     "tailwindcss": "3.4.17",
