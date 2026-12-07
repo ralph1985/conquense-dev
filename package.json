@@ -19,7 +19,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@astrojs/markdown-satteri": "0.4.10",
-    "autoprefixer": "10.7.0",
+    "autoprefixer": "10.7.1",
     "astro": "7.4.13",
     "daisyui": "4.12.14",
     "nodemailer": "10.6.1",
