@@ -9,7 +9,7 @@
     "build": "node scripts/validate-news-content.mjs && astro check && astro build",
     "preview": "astro preview",
     "lint": "astro check",
-    "test:news": "node --test scripts/news-worker-validation.test.mjs",
+    "test:news": "node --test scripts/news-worker-validation.test.mjs scripts/news-search.test.mjs",
     "test:dependabot-policy": "node --test .github/scripts/dependabot-automerge-policy.test.mjs",
     "news:worker": "node scripts/news-worker.mjs"
   },
@@ -18,7 +18,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "autoprefixer": "10.7.0",
+    "@astrojs/markdown-satteri": "0.4.10",
+    "autoprefixer": "10.7.1",
     "astro": "7.4.13",
     "daisyui": "4.12.14",
     "nodemailer": "10.6.1",

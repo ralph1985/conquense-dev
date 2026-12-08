@@ -1,3 +1,5 @@
+import { getTranslationPairError } from './news-translation-rules.mjs';
+
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const unsafeBodyPattern = /<\s*\/?\s*(?:script|iframe|object|embed|svg|math|style|form)\b|<[^>]+\bon[a-z]+\s*=|(?:href|src|action)\s*=\s*["']\s*(?:java|vb)script\s*:|\]\(\s*(?:java|vb)script\s*:/i;
 const localNewsTags = new Set(['cuenca', 'castilla-la-mancha']);
@@ -65,11 +67,12 @@ export function validateDrafts(result, { knownUrls = [], knownTranslationIds = [
       rejected.push({ translationId, reason: 'translationId ya utilizado' });
       continue;
     }
-    if (articles.length !== 2 || new Set(articles.map((article) => article.lang)).size !== 2) {
+    const pairError = getTranslationPairError(articles);
+    if (pairError === 'languages') {
       rejected.push({ translationId, reason: 'no contiene exactamente una versión ES y una EN' });
       continue;
     }
-    if (new Set(articles.map((article) => article.sourceUrl)).size !== 1) {
+    if (pairError === 'source') {
       rejected.push({ translationId, reason: 'las traducciones no comparten fuente' });
       continue;
     }
