@@ -17,7 +17,6 @@ export interface LegalPage {
 const legalData = {
   es: {
     owner: 'Rafael García Prieto',
-    address: 'Calle de los Jazmines 1, 1B, 28880 Meco, Madrid',
     email: 'hola@conquense.dev',
     domain: 'conquense.dev',
     reviewed: 'Última revisión: 6 de agosto de 2026',
@@ -32,7 +31,6 @@ const legalData = {
             title: 'Datos identificativos',
             list: [
               'Titular: Rafael García Prieto',
-              'Domicilio: Calle de los Jazmines 1, 1B, 28880 Meco, Madrid',
               'Dominio: conquense.dev',
               'Correo electrónico: hola@conquense.dev',
             ],
@@ -85,7 +83,6 @@ const legalData = {
             title: 'Responsable del tratamiento',
             list: [
               'Responsable: Rafael García Prieto',
-              'Domicilio: Calle de los Jazmines 1, 1B, 28880 Meco, Madrid',
               'Correo electrónico: hola@conquense.dev',
             ],
           },
@@ -194,7 +191,6 @@ const legalData = {
   },
   en: {
     owner: 'Rafael García Prieto',
-    address: 'Calle de los Jazmines 1, 1B, 28880 Meco, Madrid, Spain',
     email: 'hola@conquense.dev',
     domain: 'conquense.dev',
     reviewed: 'Last reviewed: 6 August 2026',
@@ -205,7 +201,7 @@ const legalData = {
         title: 'Legal Notice',
         description: 'Information about the ownership and terms of use of conquense.dev.',
         sections: [
-          { title: 'Identification details', list: ['Owner: Rafael García Prieto', 'Address: Calle de los Jazmines 1, 1B, 28880 Meco, Madrid, Spain', 'Domain: conquense.dev', 'Email: hola@conquense.dev'] },
+          { title: 'Identification details', list: ['Owner: Rafael García Prieto', 'Domain: conquense.dev', 'Email: hola@conquense.dev'] },
           { title: 'Purpose of the website', paragraphs: ['Conquense.dev is a personal and professional portfolio presenting Rafael García Prieto’s career, experience, projects and areas of interest.', 'The site is for information only and does not offer independent professional services, contracting, quotations, ecommerce or subscriptions.'] },
           { title: 'Terms of use', paragraphs: ['Visitors must use the site lawfully and responsibly. The site must not be used to damage its operation, introduce malicious code or infringe third-party rights.', 'Content may be updated, changed or removed without prior notice when necessary to keep the information current.'] },
           { title: 'Intellectual property', paragraphs: ['Unless stated otherwise, the text, design, structure, code and graphic elements belong to Rafael García Prieto or are used with sufficient permission.', 'Reproducing, distributing, transforming or publicly communicating the content requires prior authorisation where no legal permission applies.'] },
@@ -218,7 +214,7 @@ const legalData = {
         title: 'Privacy Policy',
         description: 'Information about personal-data processing related to conquense.dev.',
         sections: [
-          { title: 'Data controller', list: ['Controller: Rafael García Prieto', 'Address: Calle de los Jazmines 1, 1B, 28880 Meco, Madrid, Spain', 'Email: hola@conquense.dev'] },
+          { title: 'Data controller', list: ['Controller: Rafael García Prieto', 'Email: hola@conquense.dev'] },
           { title: 'Data and source', paragraphs: ['The site has no forms, registration, newsletter, comments or private area. Personal data received will come from messages that a person voluntarily sends to hola@conquense.dev.', 'The hosting provider may process technical connection data needed to deliver the pages, protect the service and diagnose incidents.'] },
           { title: 'Purposes and legal bases', list: ['To handle and answer email messages, based on the person’s request and, where applicable, pre-contractual steps.', 'To maintain the site’s security, availability and technical operation, based on the controller’s legitimate interest.', 'To obtain aggregated audience statistics through Vercel Web Analytics, based on the legitimate interest in understanding and improving the use of this site, without using tracking cookies.', 'To comply with applicable legal obligations.'] },
           { title: 'Vercel Web Analytics', paragraphs: ['The site uses Vercel Web Analytics to understand, in aggregate, which pages are visited and how the site is used. Vercel states that the tool does not use cookies or personal identifiers to follow a person across sites, although it may process data such as URL, referrer, device, browser, approximate location and access time.', 'Names, email addresses and other information entered by a person are not deliberately sent to this tool.', 'Vercel may process Analytics data under its own privacy notice. On the Hobby plan, the account dashboard provides an approximately 30-day reporting window; Vercel may retain data for longer under its policies and terms.'] },
@@ -243,7 +239,7 @@ const legalData = {
       },
     },
   },
-} satisfies Record<Language, { owner: string; address: string; email: string; domain: string; reviewed: string; footer: string; legalLabel: string; pages: Record<LegalPageKey, LegalPage> }>;
+} satisfies Record<Language, { owner: string; email: string; domain: string; reviewed: string; footer: string; legalLabel: string; pages: Record<LegalPageKey, LegalPage> }>;
 
 export function getLegalPage(lang: Language, key: LegalPageKey): LegalPage {
   return legalData[lang].pages[key];
